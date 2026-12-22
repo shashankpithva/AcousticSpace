@@ -91,6 +91,11 @@ export default function ResultsPanel({
       </div>
 
 
+      <p className="muted">
+        {result.notes}
+      </p>
+
+
 
       <div className="indicators">
 
@@ -165,7 +170,7 @@ export default function ResultsPanel({
 
 
 
-      {result.suspicious_segments && (
+      {result.suspicious_segments.length > 0 && (
 
         <details className="segments">
 
@@ -199,11 +204,6 @@ export default function ResultsPanel({
 
       )}
 
-
-
-      <p className="muted small">
-        {result.notes}
-      </p>
 
 
     </div>

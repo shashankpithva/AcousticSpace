@@ -21,7 +21,6 @@ export default function WaveformPanel({ audioUrl }: Props) {
       progressColor: "#ef4444",
       cursorColor: "#111827",
       barWidth: 3,
-      responsive: true,
     })
 
     wavesurferRef.current.load(audioUrl)

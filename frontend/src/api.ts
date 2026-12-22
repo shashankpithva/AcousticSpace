@@ -16,6 +16,12 @@ export interface KeyIndicators {
   vocal_cadence: string
 }
 
+export interface SuspiciousSegment {
+  start: number
+  end: number
+  fake_probability: number
+}
+
 export interface AnalyzeResponse {
   filename: string
   duration_s: number
@@ -25,6 +31,7 @@ export interface AnalyzeResponse {
   reverb: ReverbFeatures
   key_indicators: KeyIndicators
   mel_shape: number[]
+  suspicious_segments: SuspiciousSegment[]
   notes: string
 }
 
@@ -47,29 +54,5 @@ export async function checkHealth(): Promise<boolean> {
     return res.ok
   } catch {
     return false
-  }
-}
-export async function getAttention(file: File) {
-
-  const form = new FormData()
-  form.append("file", file)
-
-
-  const res = await fetch(
-    "http://127.0.0.1:8000/attention",
-    {
-      method: "POST",
-      body: form,
-    }
-  )
-
-
-  if (!res.ok) {
-    throw new Error("Attention analysis failed")
-  }
-
-
-  return await res.json() as {
-    attention: number[]
   }
 }

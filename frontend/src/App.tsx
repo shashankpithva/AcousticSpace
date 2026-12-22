@@ -5,12 +5,10 @@ import WaveformPanel from "./components/WaveformPanel"
 import SpectrogramPanel from "./components/SpectrogramPanel"
 import ResultsPanel from "./components/ResultsPanel"
 import SuspiciousTimeline from "./components/SuspiciousTimeline"
-import AttentionHeatmap from "./components/AttentionHeatmap"
 
 import {
   analyzeAudio,
   checkHealth,
-  getAttention,
   type AnalyzeResponse,
 } from "./api"
 
@@ -23,9 +21,6 @@ export default function App() {
 
   const [result, setResult] =
     useState<AnalyzeResponse | null>(null)
-
-  const [attention, setAttention] =
-    useState<number[]>([])
 
   const [loading, setLoading] =
     useState(false)
@@ -54,8 +49,6 @@ export default function App() {
     setFile(selected)
 
     setResult(null)
-
-    setAttention([])
 
     setError(null)
 
@@ -86,16 +79,6 @@ export default function App() {
 
 
       setResult(analysis)
-
-
-
-      const att =
-        await getAttention(selected)
-
-
-      setAttention(
-        att.attention
-      )
 
 
 
@@ -152,7 +135,7 @@ export default function App() {
 
 
             <p>
-              Deepfake Audio Detection using AST + RIR Analysis
+              Deepfake audio detection prototype
             </p>
 
           </div>
@@ -300,7 +283,7 @@ export default function App() {
 
 
         {
-          result &&
+          result && result.suspicious_segments.length > 0 &&
           <section className="panel">
 
 
@@ -323,34 +306,9 @@ export default function App() {
 
 
 
-        <section className="panel">
-
-
-          <h2>
-            6 · AST Attention Heatmap
-          </h2>
-
-
-          <AttentionHeatmap
-            values={attention}
-          />
-
-
-        </section>
-
-
-
       </main>
 
 
-
-
-
-      <footer className="footer">
-
-        Week 3 AST deepfake detection pipeline active
-
-      </footer>
 
 
 
