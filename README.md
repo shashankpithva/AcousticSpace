@@ -14,7 +14,7 @@ The idea: a real recording carries the echo of the room it was made in. A genera
 - **Evaluation.** Accuracy, precision, recall, F1, a confusion matrix and the equal error rate, the usual score for spoof detection.
 - **Dashboard** (FastAPI, React, TypeScript, Wavesurfer.js). Drop in a clip, play it back, and see the verdict next to the echo measurements.
 
-Still in progress: a fine-tuned Audio Spectrogram Transformer, breathing and speech-rhythm checks, and a score for each second of a clip.
+Still being merged from the [`Divya` branch](https://github.com/shashankpithva/AcousticSpace/pull/1): a fine-tuned Audio Spectrogram Transformer, breathing and speech-rhythm checks, and a score for each second of a clip.
 
 ## Run it
 
@@ -73,7 +73,7 @@ There's more about the model in [backend/ml/README.md](backend/ml/README.md).
 
 ## Known limits
 
-- **No results on real recordings yet.** The code to train and evaluate on ASVspoof 2019 is here, but no trained model or scores.
+- **No results on real recordings yet.** The code to train and evaluate on ASVspoof 2019 is here, but there are no scores from it, and no trained model on `main`.
 - **The echo measurements don't work on speech yet.** The fade time is right for a short burst of noise: 0.46 seconds with a synthetic echo, 0.04 without. On 12 spoken sentences, it was about 3.1 seconds either way.
 - **The model doesn't use those measurements.** It works from the spectrogram alone. The dashboard shows them next to its verdict.
 - **The dashboard's spectrogram panel is a placeholder.** It shows the size of the spectrogram, not the picture.
