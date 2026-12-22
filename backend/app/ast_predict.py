@@ -1,11 +1,10 @@
-from pathlib import Path
-
 import librosa
 import torch
 from transformers import ASTFeatureExtractor, ASTForAudioClassification
 
+from .config import PATHS
+
 MODEL_NAME = "MIT/ast-finetuned-audioset-10-10-0.4593"
-MODEL_PATH = Path("models/ast_model.pt")
 
 feature_extractor = ASTFeatureExtractor.from_pretrained(MODEL_NAME)
 
@@ -15,13 +14,14 @@ model = ASTForAudioClassification.from_pretrained(
     ignore_mismatched_sizes=True,
 )
 
-if MODEL_PATH.exists():
-    model.load_state_dict(
-        torch.load(
-            MODEL_PATH,
-            map_location="cpu",
-        )
+# Fails if the fine-tuned weights are missing. Without them the last layer is
+# random, and so is every verdict. main.py checks before importing this file.
+model.load_state_dict(
+    torch.load(
+        PATHS.ast_weights,
+        map_location="cpu",
     )
+)
 
 model.eval()
 
@@ -53,7 +53,7 @@ def predict_audio(audio_path):
             dim=1,
         )
 
-    label = "real" if prediction.item() == 0 else "fake"
+    label = "authentic" if prediction.item() == 0 else "deepfake"
 
     return {
         "prediction": label,
