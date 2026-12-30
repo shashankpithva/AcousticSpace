@@ -53,6 +53,10 @@ class Paths:
     def models(self) -> Path:
         return self.root / "models"
 
+    @property
+    def ast_weights(self) -> Path:
+        return self.models / "ast_model.pt"
+
 
 AUDIO = AudioConfig()
 PATHS = Paths()

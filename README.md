@@ -11,25 +11,20 @@ The idea: a real recording carries the echo of the room it was made in. A genera
 - **Audio pipeline** (Librosa). Turns every clip into 4 seconds of mono sound at 16 kHz, with silence trimmed and the volume evened out.
 - **Echo measurements.** Estimates how long the sound takes to fade (RT60), and how much of it arrives directly instead of off the walls (direct-to-reverberant ratio). They don't work on speech yet: see [Known limits](#known-limits).
 - **Baseline model** (PyTorch). A small CNN that looks at a clip's spectrogram and says real or fake.
+- **Transformer** (Hugging Face). An Audio Spectrogram Transformer that can replace the baseline and score each second of a clip. Its fine-tuned weights aren't in this repo, so a fresh copy uses the baseline and says so.
+- **Breathing and cadence checks.** Simple rules that label a clip's pauses and rhythm. They don't change the verdict.
 - **Evaluation.** Accuracy, precision, recall, F1, a confusion matrix and the equal error rate, the usual score for spoof detection.
 - **Dashboard** (FastAPI, React, TypeScript, Wavesurfer.js). Drop in a clip, play it back, and see the verdict next to the echo measurements.
 
-Still being merged from the [`Divya` branch](https://github.com/shashankpithva/AcousticSpace/pull/1): a fine-tuned Audio Spectrogram Transformer, breathing and speech-rhythm checks, and a score for each second of a clip.
-
 ## Run it
 
-You need Python 3.12 (3.13 won't work with the PyTorch version used here) and Node.js 20 or newer.
-
-> [!NOTE]
-> `main` is in the middle of a merge: its API needs three files that are still on the `Divya` branch. These steps use the last version that runs from start to finish.
+You need Python 3.12 (3.13 won't work with the NumPy version used here) and Node.js 20 or newer.
 
 **1. Train the baseline on demo clips.** This takes about a minute once everything is installed.
 
 ```bash
 git clone https://github.com/shashankpithva/AcousticSpace.git
-cd AcousticSpace
-git checkout 8aa9c96
-cd backend
+cd AcousticSpace/backend
 python3.12 -m venv .venv
 source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -55,7 +50,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and drop in a clip from `backend/data/dataset`.
+Open http://localhost:5173 and drop in a clip from `backend/data/dataset`. A note next to the verdict says which model gave it.
 
 ### Train on real recordings
 
@@ -71,11 +66,18 @@ Open http://localhost:5173 and drop in a clip from `backend/data/dataset`.
 
 There's more about the model in [backend/ml/README.md](backend/ml/README.md).
 
+### Use the transformer
+
+Put its fine-tuned weights at `backend/models/ast_model.pt` and restart the API. The file is about 345 MB, too big for this repo. The first start also downloads the original model from Hugging Face, about 350 MB.
+
+`python scripts/train_ast.py` makes a new one from the clips in `data/dataset`. Expect it to need more than 8 GB of memory. The script only reads `.wav` files, and ASVspoof's are `.flac`, so convert them first.
+
 ## Known limits
 
-- **No results on real recordings yet.** The code to train and evaluate on ASVspoof 2019 is here, but there are no scores from it, and no trained model on `main`.
+- **No results on real recordings yet.** The code to train and evaluate on ASVspoof 2019 is here, but there are no scores from it, and you have to train the model yourself.
 - **The echo measurements don't work on speech yet.** The fade time is right for a short burst of noise: 0.46 seconds with a synthetic echo, 0.04 without. On 12 spoken sentences, it was about 3.1 seconds either way.
-- **The model doesn't use those measurements.** It works from the spectrogram alone. The dashboard shows them next to its verdict.
+- **Neither model uses those measurements.** Both work from the spectrogram alone. The dashboard shows the measurements next to the verdict, but its "RIR Mismatch" and "Reverb Consistency" labels always say unknown, because nothing works them out yet.
+- **The breathing and cadence checks aren't tested on speech.** On the demo clips they're no help: breathing is "irregular" for every clip, and cadence is "natural" for most of the fake ones.
 - **The dashboard's spectrogram panel is a placeholder.** It shows the size of the spectrogram, not the picture.
 
 Made by a team of three. The [commit history](https://github.com/shashankpithva/AcousticSpace/commits/main) shows who did what.

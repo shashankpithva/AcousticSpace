@@ -59,7 +59,7 @@ class AnalyzeResponse(BaseModel):
 
     prediction: str = Field(
         ...,
-        description="deepfake | real | undetermined",
+        description="deepfake | authentic | undetermined",
     )
 
     confidence: float = Field(

@@ -16,6 +16,12 @@ export interface KeyIndicators {
   vocal_cadence: string
 }
 
+export interface SuspiciousSegment {
+  start: number
+  end: number
+  fake_probability: number
+}
+
 export interface AnalyzeResponse {
   filename: string
   duration_s: number
@@ -25,6 +31,7 @@ export interface AnalyzeResponse {
   reverb: ReverbFeatures
   key_indicators: KeyIndicators
   mel_shape: number[]
+  suspicious_segments: SuspiciousSegment[]
   notes: string
 }
 

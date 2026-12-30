@@ -40,6 +40,7 @@ Outputs land in `backend/models/`:
 Once `models/baseline_cnn.pt` exists, **restart uvicorn**. On startup the server
 prints `baseline model loaded (...)` and `/analyze` returns a real prediction
 (`authentic` / `deepfake`) with a confidence score instead of `undetermined`.
+If `models/ast_model.pt` is there too, the Week 3 transformer answers instead.
 
 ## Device support
 
